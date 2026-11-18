@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miller Aire website: a few questions for Sean</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --flame: #F7893B;
+    --flame-deep: #EE4E2E;
+    --flame-ink: #A8430F;      /* darkened orange, AA on white */
+    --ice: #2F8FE0;
+    --ice-ink: #1B64A8;
+    --night: #0B0B0B;
+    --ink: #1F2328;
+    --ink-soft: #545B64;
+    --line: #DCDFE3;
+    --wash: #F4F5F6;
+    --paper: #FFFFFF;
+    --radius: 12px;
+    --display: "Archivo", "Public Sans", sans-serif;
+    --body: "Public Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--wash); color: var(--ink);
+    font: 400 17px/1.55 var(--body);
+    scrollbar-color: #B9BEC4 var(--wash);
+  }
+  ::selection { background: #FBD3B4; color: var(--night); }
+  a { color: var(--ice-ink); text-underline-offset: 3px; }
+
+  header.top {
+    background: var(--night); color: #fff;
+  }
+  .top-inner {
+    max-width: 720px; margin: 0 auto; padding: 14px 20px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .top-inner img { width: 64px; height: 64px; display: block; }
+  .top-inner .who { font: 600 13px/1.3 var(--body); color: #C9CDD2; letter-spacing: .02em; }
+  .top-inner .who strong { display: block; font: 700 17px/1.2 var(--display); font-stretch: 85%; color: #fff; letter-spacing: .01em; }
+
+  .progress { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .progress-inner { max-width: 720px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 14px; }
+  .bar { flex: 1; height: 6px; background: var(--wash); border-radius: 99px; overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--flame), var(--flame-deep)); border-radius: 99px; transition: width .5s cubic-bezier(.16,1,.3,1); }
+  .step-count { font: 600 14px/1 var(--body); color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .save { font: 500 13px/1.2 var(--body); color: var(--ink-soft); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+  .save i { width: 8px; height: 8px; border-radius: 50%; background: #B9BEC4; display: inline-block; }
+  .save[data-state="saved"] i { background: #2E8B57; }
+  .save[data-state="saving"] i { background: var(--flame); }
+  .save[data-state="local"] i { background: var(--ice); }
+
+  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 120px; }
+
+  .step { display: none; }
+  .step.on { display: block; animation: rise .5s cubic-bezier(.16,1,.3,1); }
+  @keyframes rise { from { transform: translateY(8px); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .step.on { animation: none; } .bar span { transition: none; } }
+
+  h1, h2 { font-family: var(--display); font-stretch: 87%; letter-spacing: -0.01em; text-wrap: balance; color: var(--night); }
+  h1 { font-size: clamp(2rem, 6vw, 2.9rem); line-height: 1.05; font-weight: 800; margin: 8px 0 16px; }
+  h2 { font-size: clamp(1.6rem, 4.6vw, 2.1rem); line-height: 1.1; font-weight: 800; margin: 0 0 8px; }
+  .lede { font-size: 1.1rem; color: var(--ink-soft); max-width: 60ch; margin: 0 0 28px; }
+  .intro-list { list-style: none; padding: 0; margin: 0 0 32px; display: grid; gap: 12px; }
+  .intro-list li { display: flex; gap: 12px; align-items: flex-start; }
+  .intro-list svg { flex: none; margin-top: 3px; }
+
+  .q { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 20px; margin: 0 0 14px; }
+  .q > .label { display: block; font: 600 1.06rem/1.4 var(--body); color: var(--night); margin: 0 0 4px; text-wrap: pretty; }
+  .q > .hint { display: block; font-size: .94rem; color: var(--ink-soft); margin: 0 0 14px; }
+  .q > .label + .opts, .q > .label + .field, .q > .label + .scale { margin-top: 16px; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+
+  .opts { display: grid; gap: 8px; }
+  .opts.inline { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+  .opt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; background: var(--paper); transition: border-color .15s, background-color .15s; line-height: 1.35; }
+  .opt:hover { border-color: #AEB4BB; }
+  .opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .opt .mark { flex: none; width: 22px; height: 22px; border: 1.5px solid #9AA1A9; display: grid; place-items: center; background: #fff; transition: all .15s; }
+  .opt[data-kind="single"] .mark { border-radius: 50%; }
+  .opt[data-kind="multi"] .mark { border-radius: 6px; }
+  .opt .mark svg { opacity: 0; transform: scale(.6); transition: all .18s cubic-bezier(.16,1,.3,1); }
+  .opt:has(input:checked) { border-color: var(--flame); background: #FFF6EF; }
+  .opt:has(input:checked) .mark { background: var(--flame); border-color: var(--flame); }
+  .opt:has(input:checked) .mark svg { opacity: 1; transform: none; }
+  .opt:has(input:focus-visible) { outline: 3px solid var(--ice); outline-offset: 2px; }
+  .opt:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+  .opt small { display: block; color: var(--ink-soft); font-size: .88rem; }
+
+  .field { display: block; }
+  input[type="text"], textarea {
+    width: 100%; font: 400 1rem/1.5 var(--body); color: var(--ink);
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fff;
+    caret-color: var(--flame-deep); transition: border-color .15s;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--ice); box-shadow: 0 0 0 3px rgba(47,143,224,.22); }
+  ::placeholder { color: #737A83; }
+  .other { margin-top: 10px; }
+
+  .found { display: inline-block; font: 600 .92rem/1.3 var(--body); background: var(--wash); border-radius: 8px; padding: 4px 10px; margin: 2px 0 12px; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .scale { display: grid; gap: 22px; margin-top: 6px; }
+  .scale-row .ends { display: flex; justify-content: space-between; gap: 16px; font: 600 .95rem/1.3 var(--body); margin-bottom: 8px; }
+  .scale-row .ends span:last-child { text-align: right; }
+  .dots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .dot { position: relative; display: grid; place-items: center; height: 48px; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; background: #fff; transition: all .15s; }
+  .dot:hover { border-color: #AEB4BB; }
+  .dot input { position: absolute; opacity: 0; pointer-events: none; }
+  .dot b { width: 12px; height: 12px; border-radius: 50%; background: #C9CDD2; transition: all .18s; }
+  .dot:nth-child(1) b, .dot:nth-child(5) b { width: 16px; height: 16px; }
+  .dot:has(input:checked) { border-color: var(--flame); background: #FFF6EF; }
+  .dot:has(input:checked) b { background: var(--flame); transform: scale(1.2); }
+  .dot:has(input:focus-visible) { outline: 3px solid var(--ice); outline-offset: 2px; }
+
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.96); border-top: 1px solid var(--line); z-index: 6; }
+  .nav-inner { max-width: 720px; margin: 0 auto; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); display: flex; gap: 10px; justify-content: space-between; }
+  button { font: 700 1rem/1 var(--body); border-radius: 10px; min-height: 50px; padding: 0 22px; cursor: pointer; border: 1.5px solid transparent; display: inline-flex; align-items: center; gap: 8px; justify-content: center; transition: background-color .15s, border-color .15s, transform .1s; }
+  button:active { transform: translateY(1px); }
+  button:focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; }
+  .btn-primary { background: var(--flame); color: var(--night); }
+  .btn-primary:hover { background: #F57A26; }
+  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn-ghost:hover { border-color: #AEB4BB; }
+  button[hidden], textarea[hidden] { display: none; }
+  button:disabled { opacity: .5; cursor: progress; }
+
+  .done-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 20px; margin: 0 0 14px; }
+  .summary { font: 400 .95rem/1.5 var(--body); }
+  .summary dt { font-weight: 600; color: var(--night); margin-top: 14px; }
+  .summary dd { margin: 2px 0 0; color: var(--ink-soft); white-space: pre-wrap; }
+  .summary dd.empty { font-style: italic; color: #8A9099; }
+  .note { font-size: .94rem; color: var(--ink-soft); }
+  .status { margin-top: 12px; font-weight: 600; }
+  .status.ok { color: #1F6B42; }
+  .status.warn { color: var(--flame-ink); }
+  #copyBox { margin-top: 12px; min-height: 160px; font-size: .9rem; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+  @media (max-width: 520px) {
+    .save .txt { display: none; }
+    .q { padding: 18px 16px; }
+    .top-inner img { width: 52px; height: 52px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <img src="logo.png" alt="Miller Aire LLC, Heating and Cooling">
+    <div class="who"><strong>Your new website</strong>A few questions before we design it</div>
+  </div>
+</header>
+
+<div class="progress" aria-hidden="false">
+  <div class="progress-inner">
+    <div class="step-count" id="stepCount">Start</div>
+    <div class="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="barFill"></span></div>
+    <div class="save" id="save" data-state="idle"><i></i><span class="txt" id="saveTxt">Not started</span></div>
+  </div>
+</div>
+
+<main id="main"></main>
+
+<nav class="nav" aria-label="Steps">
+  <div class="nav-inner">
+    <button type="button" class="btn-ghost" id="back" hidden>Back</button>
+    <span></span>
+    <button type="button" class="btn-primary" id="next">Let's start</button>
+  </div>
+</nav>
+
+<script>
+(() => {
+  // ---------- Questions ----------
+  // TODO for the team: everything under "found" comes from the Facebook page (docs/research/facebook). Sean confirms or corrects it here.
+  const STEPS = [
+    {
+      title: "First, check what we found",
+      lede: "We pulled these from your Facebook page. Tap what's right, and fix anything that's wrong.",
+      qs: [
+        { id: "name", type: "single", label: "How should your business name appear on the site?",
+          options: ["Miller Aire LLC", "Miller Aire Heating & Cooling", "MillerAire, LLC (as on Facebook)"], other: "Something else" },
+        { id: "phone", type: "single", label: "Is this the number for the website?", found: "(865) 209-6454",
+          options: ["Yes, use it", "Use a different number"], other: "Different number" },
+        { id: "texting", type: "single", label: "Can customers text that number?",
+          options: ["Yes, texting is fine", "Calls only"] },
+        { id: "email", type: "single", label: "Which email should the site show?", found: "millerairellc@gmail.com",
+          options: ["The Gmail is fine", "I'd like a business email (like sean@millerairellc.com)", "Don't show an email"] },
+        { id: "address", type: "single", label: "Where you're based",
+          hint: "Your page lists Heiskell, TN 37754.",
+          options: ["Show Heiskell, TN and my service area only", "Show my full street address"] },
+        { id: "area", type: "multi", label: "Which areas do you serve?", hint: "These are from your page. Uncheck any you don't want listed.",
+          options: ["Heiskell", "Halls", "Powell", "Corryton", "Karns", "Fountain City", "Knoxville", "Oak Ridge", "Farragut", "Anderson County"],
+          preset: ["Heiskell", "Halls", "Powell", "Corryton", "Karns", "Fountain City", "Knoxville", "Oak Ridge", "Farragut", "Anderson County"],
+          inline: true, other: "Other towns or counties" },
+        { id: "hours", type: "text", label: "What are your regular hours?", placeholder: "e.g. Mon–Fri 7am–6pm, Sat by appointment" },
+        { id: "afterhours", type: "single", label: "Do you take after-hours, weekend or holiday calls?",
+          hint: "Your reviews mention a weekend job and a Christmas repair.",
+          options: ["Yes, advertise 24/7 emergency service", "Yes, when I can, but don't promise 24/7", "No, regular hours only"] }
+      ]
+    },
+    {
+      title: "You and your company",
+      lede: "Every review mentions you by name. Help us tell your side of it.",
+      qs: [
+        { id: "team", type: "single", label: "Who does the work?",
+          options: ["Just me", "Me and a helper or two", "A small crew"], other: "Anything to add" },
+        { id: "voice", type: "single", label: "How should the website talk?",
+          options: [
+            { v: "Like me, Sean, the owner", s: "“I’ll come out and look at it myself.”" },
+            { v: "Like a company", s: "“Our team will get you comfortable.”" },
+            { v: "A mix", s: "Company name up front, with you as the face of it" }
+          ] },
+        { id: "story", type: "textarea", label: "When did you start Miller Aire, and how did you get into HVAC?",
+          hint: "A few sentences is plenty. We saw TCAT Knoxville on your page.", placeholder: "In your own words…" },
+        { id: "creds", type: "multi", label: "Which of these can you show proof of?",
+          hint: "We'll only put on the site what you check here.",
+          options: ["TN contractor license", "Insured", "EPA 608 certified", "NATE certified", "Goodman dealer", "Ameristar dealer", "BBB accredited"],
+          inline: true, other: "License number or other certifications" }
+      ]
+    },
+    {
+      title: "Your work",
+      lede: "What you do, and what you want more of.",
+      qs: [
+        { id: "services", type: "multi", label: "Which services should the site list?",
+          hint: "The checked ones are what we saw in your posts.",
+          options: ["Maintenance / tune-ups", "Repairs", "New system installs", "Heat pumps", "Gas package units", "Ductwork", "Free second opinions", "Furnaces", "Central AC", "Ductless mini-splits", "Indoor air quality", "Mobile homes", "New construction", "Commercial"],
+          preset: ["Maintenance / tune-ups", "Repairs", "New system installs", "Heat pumps", "Gas package units", "Ductwork", "Free second opinions"],
+          inline: true, other: "Anything else" },
+        { id: "more_of", type: "multi", max: 2, label: "Which jobs do you want more of?", hint: "Pick up to two. We'll put these first.",
+          options: ["Maintenance", "Repairs", "Replacements / new installs", "New construction", "Commercial"] },
+        { id: "prices", type: "single", label: "Your June 2024 post lists maintenance at $89 for one system, $158 for two, $227 for three. For the site:",
+          options: ["Those prices are current, show them", "Prices have changed", "Don't show prices"], other: "New prices or notes" },
+        { id: "offers", type: "multi", label: "Which of these do you offer right now?",
+          options: ["Free quotes", "Free second opinions", "10% off all services", "Maintenance plan or membership", "Financing", "Labor warranty"],
+          inline: true, other: "Details (warranty length, financing company…)" },
+        { id: "brands", type: "text", label: "Which equipment brands do you install or recommend?", placeholder: "Goodman, Ameristar, …" }
+      ]
+    },
+    {
+      title: "What makes you different",
+      lede: "Your customers keep saying the same things. We want the site to say them too.",
+      qs: [
+        { id: "lead", type: "single", label: "If the site could only say one thing about you, which should it be?",
+          options: ["Honest. No upselling.", "Fair prices", "Shows up fast, even on weekends and holidays", "Explains everything", "Clean, careful work", "Local owner who treats you like family"] },
+        { id: "why", type: "textarea", label: "In a sentence or two: why should someone call you instead of a big company?", placeholder: "In your own words…" },
+        { id: "reviews", type: "single", label: "Can we show your Facebook reviews on the site?", hint: "First name and last initial only.",
+          options: ["Yes", "Yes, but let me pick which ones", "No"] },
+        { id: "google", type: "single", label: "Do you have a Google Business Profile with reviews?",
+          options: ["Yes", "No", "Not sure"] },
+        { id: "story9500", type: "single", label: "One review says other companies quoted $9,500 and you fixed it for $200. Can we tell that story?",
+          options: ["Yes", "Let me ask the customer first", "No"] }
+      ]
+    },
+    {
+      title: "Look and feel",
+      lede: "You liked Pioneer's site because it's simple and not packed with information. This part helps us get the feel right.",
+      qs: [
+        { id: "pioneer_like", type: "multi", label: "Besides being simple, what did you like about Pioneer's site?",
+          options: ["Short and to the point", "Big phone number at the top", "Easy to schedule", "Photos of real work", "Friendly, not salesy", "Clear list of services"],
+          inline: true, other: "Something else" },
+        { id: "pioneer_dislike", type: "multi", label: "Anything you didn't like there?",
+          options: ["Too long, too much scrolling", "The mascot / cartoon look", "Too many forms", "The colors", "Nothing really"],
+          inline: true, other: "Something else" },
+        { id: "feel", type: "scale", label: "Where should Miller Aire land? Tap a spot on each line.",
+          rows: [
+            ["fn", "Friendly neighbor", "Polished professional"],
+            ["dm", "Down-to-earth", "Modern and sleek"],
+            ["cb", "Calm and quiet", "Bold and energetic"],
+            ["se", "Small local business", "Established company"]
+          ] },
+        { id: "words", type: "text", label: "Three words you want people to feel after visiting your site", placeholder: "e.g. trustworthy, easy, local" },
+        { id: "look", type: "single", label: "Your logo is orange and blue on black. The website should feel:",
+          options: ["Mostly white and clean, with orange and blue as accents", "Dark like the logo, with bright orange", "Up to you, show me options"] },
+        { id: "logo", type: "single", label: "For the logo on the website:",
+          options: ["Use my current logo as it is", "I'm open to a cleaned-up, modern version", "I've already picked a new one"] },
+        { id: "photos", type: "single", label: "Can we use the job photos from your Facebook page?", hint: "We'd leave out customers' names and anything that shows their house number.",
+          options: ["Yes", "Ask me photo by photo", "No"] },
+        { id: "more_photos", type: "multi", label: "Do you have, or could you take, photos of:",
+          options: ["You at work", "Your truck or van", "Your team", "Before-and-after jobs", "None yet"], inline: true },
+        { id: "sites", type: "text", label: "Any other websites you like or can't stand? Any industry.", placeholder: "Names or links" },
+        { id: "never", type: "text", label: "Anything you never want on your website?", placeholder: "e.g. pop-ups, stock photos, chat bubbles" }
+      ]
+    },
+    {
+      title: "How customers reach you",
+      lede: "Last step. This decides the buttons people see first.",
+      qs: [
+        { id: "first_action", type: "single", label: "What's the number one thing a visitor should do?",
+          options: ["Call me", "Text me", "Fill out a short request form", "Book a time online"] },
+        { id: "form_to", type: "single", label: "When someone sends a request through the site, how should you get it?",
+          options: ["Email", "Text message", "Both"] },
+        { id: "facebook", type: "single", label: "Should the site link to your Facebook page?",
+          options: ["Yes", "No"] },
+        { id: "anything", type: "textarea", label: "Anything else we should know?", placeholder: "Optional" }
+      ]
+    }
+  ];
+
+  const ALL_QS = STEPS.flatMap(s => s.qs);
+  const LS_KEY = "millerAireInterview.v1";
+
+  // ---------- GitHub Pages mode ----------
+  // On github.io the page sends answers to the Cloudflare Worker relay (worker/worker.js),
+  // which files them as an issue in a private GitHub repo. Inside a claude.ai artifact it uses the artifact db.
+  const RELAY_URL = "TODO_RELAY_URL"; // e.g. https://miller-aire-interview.<subdomain>.workers.dev
+  const RELAY_MODE = /\.github\.io$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const RELAY_LS = "millerAireInterview.relay";
+  let relay = {};
+  try { relay = JSON.parse(localStorage.getItem(RELAY_LS) || "{}"); } catch (e) {}
+  const hashKey = (location.hash.match(/^#k=([A-Za-z0-9_-]+)/) || [])[1];
+  if (hashKey) { relay.key = hashKey; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+  if (!relay.sid) relay.sid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+  function saveRelay() { try { localStorage.setItem(RELAY_LS, JSON.stringify(relay)); } catch (e) {} }
+  saveRelay();
+  async function sendToRelay(summary) {
+    if (!RELAY_MODE || !relay.key || RELAY_URL.startsWith("TODO")) return false;
+    try {
+      const res = await fetch(RELAY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: relay.key, submissionId: relay.sid, issue: relay.issue || 0, summary, answers, website: "" })
+      });
+      if (!res.ok) return false;
+      const out = await res.json();
+      if (out && out.issue) { relay.issue = out.issue; saveRelay(); }
+      return !!(out && out.ok);
+    } catch (e) { return false; }
+  }
+
+  // ---------- State ----------
+  let answers = {};
+  let submitted = false;
+  let current = -1; // -1 = intro, STEPS.length = done
+  try { const raw = localStorage.getItem(LS_KEY); if (raw) { const p = JSON.parse(raw); answers = p.answers || {}; submitted = !!p.submitted; } } catch (e) {}
+
+  ALL_QS.forEach(q => { if (q.preset && answers[q.id] === undefined) answers[q.id] = q.preset.slice(); });
+
+  // ---------- Remote save (db) ----------
+  let docRef = null, canWrite = null, remoteBroken = false, writing = false, pending = false, saveTimer = null;
+  const saveEl = document.getElementById("save"), saveTxt = document.getElementById("saveTxt");
+  function setSave(state, txt) { saveEl.dataset.state = state; saveTxt.textContent = txt; }
+
+  function saveLocal() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ answers, submitted })); } catch (e) {}
+  }
+  function scheduleSave() {
+    saveLocal();
+    if (docRef && !remoteBroken) { setSave("saving", "Saving…"); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 1200); }
+    else setSave("local", "Saved on this device");
+  }
+  async function flush() {
+    if (!docRef || remoteBroken) return false;
+    if (writing) { pending = true; return false; }
+    writing = true;
+    try {
+      await docRef.set({ answers: JSON.parse(JSON.stringify(answers)), submitted, updatedAt: new Date().toISOString() });
+      setSave("saved", "Saved");
+      writing = false;
+      if (pending) { pending = false; return flush(); }
+      return true;
+    } catch (e) {
+      writing = false;
+      if (e && e.code === "unavailable") { setTimeout(flush, 1500 + Math.random() * 1000); setSave("saving", "Retrying…"); return false; }
+      remoteBroken = true; setSave("local", "Saved on this device");
+      return false;
+    }
+  }
+
+  (async () => {
+    try {
+      if (RELAY_MODE || !window.claude || !claude.use) { setSave("local", "Saved on this device"); return; }
+      const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+      if (!db || !user) { setSave("local", "Saved on this device"); return; }
+      canWrite = await user.can("data.write");
+      if (canWrite === false) { setSave("local", "Saved on this device"); return; }
+      const uid = await user.id();
+      if (!uid) { setSave("local", "Saved on this device"); return; }
+      docRef = db.doc("responses/" + uid);
+      const snap = await Promise.race([docRef.get(), new Promise((_, r) => setTimeout(() => r({ code: "timeout" }), 10000))]);
+      if (snap && snap.exists) {
+        const d = snap.data() || {};
+        if (d.answers && typeof d.answers === "object") { answers = Object.assign({}, answers, d.answers); submitted = !!d.submitted; saveLocal(); render(); }
+        setSave("saved", "Saved");
+      } else {
+        setSave("idle", "Not started");
+      }
+    } catch (e) {
+      setSave("local", "Saved on this device");
+    }
+  })();
+
+  // ---------- Rendering ----------
+  const main = document.getElementById("main");
+  const nextBtn = document.getElementById("next"), backBtn = document.getElementById("back");
+  const CHECK = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.4l3 3 6-6.6" fill="none" stroke="#0B0B0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const TICK = (c) => `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="${c}"/><path d="M5.8 10.3l2.8 2.8 5.6-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const optVal = o => typeof o === "string" ? o : o.v;
+
+  function qHTML(q) {
+    const label = `<span class="label" id="l-${q.id}">${esc(q.label)}</span>`;
+    const hint = q.hint ? `<span class="hint">${esc(q.hint)}</span>` : "";
+    const found = q.found ? `<span class="found">${esc(q.found)}</span>` : "";
+    let body = "";
+    if (q.type === "single" || q.type === "multi") {
+      const kind = q.type, inType = kind === "single" ? "radio" : "checkbox";
+      const cur = answers[q.id];
+      body = `<div class="opts${q.inline ? " inline" : ""}">` + q.options.map((o, i) => {
+        const v = optVal(o);
+        const checked = kind === "single" ? cur === v : Array.isArray(cur) && cur.includes(v);
+        const sub = typeof o === "object" && o.s ? `<small>${esc(o.s)}</small>` : "";
+        return `<label class="opt" data-kind="${kind}"><input type="${inType}" name="${q.id}" value="${esc(v)}" ${checked ? "checked" : ""}><span class="mark">${CHECK}</span><span>${esc(v)}${sub}</span></label>`;
+      }).join("") + `</div>`;
+      if (q.other) {
+        body += `<input class="other" type="text" data-other="${q.id}" placeholder="${esc(q.other)}" aria-label="${esc(q.label + ': ' + q.other)}" value="${esc(answers[q.id + "__other"] || "")}">`;
+      }
+      return `<fieldset class="q" data-q="${q.id}" aria-labelledby="l-${q.id}"><span class="label" id="l-${q.id}">${esc(q.label)}</span>${hint}${found}${body}</fieldset>`;
+    }
+    if (q.type === "text") {
+      body = `<input type="text" data-text="${q.id}" aria-labelledby="l-${q.id}" placeholder="${esc(q.placeholder || "")}" value="${esc(answers[q.id] || "")}">`;
+    }
+    if (q.type === "textarea") {
+      body = `<textarea data-text="${q.id}" aria-labelledby="l-${q.id}" placeholder="${esc(q.placeholder || "")}">${esc(answers[q.id] || "")}</textarea>`;
+    }
+    if (q.type === "scale") {
+      const cur = answers[q.id] || {};
+      body = `<div class="scale">` + q.rows.map(([k, a, b]) => {
+        const dots = [1,2,3,4,5].map(n => `<label class="dot"><input type="radio" name="${q.id}.${k}" value="${n}" data-scale="${q.id}" data-row="${k}" ${cur[k] == n ? "checked" : ""} aria-label="${esc(a)} to ${esc(b)}: ${n} of 5"><b></b></label>`).join("");
+        return `<div class="scale-row" role="radiogroup" aria-label="${esc(a)} or ${esc(b)}"><div class="ends"><span>${esc(a)}</span><span>${esc(b)}</span></div><div class="dots">${dots}</div></div>`;
+      }).join("") + `</div>`;
+      return `<fieldset class="q" data-q="${q.id}" aria-labelledby="l-${q.id}"><span class="label" id="l-${q.id}">${esc(q.label)}</span>${hint}${body}</fieldset>`;
+    }
+    return `<div class="q" data-q="${q.id}">${label}${hint}${found}<div class="field">${body}</div></div>`;
+  }
+
+  function introHTML() {
+    const resumed = Object.keys(answers).some(k => !ALL_QS.find(q => q.id === k && q.preset));
+    return `<section class="step on">
+      <h1>Hi Sean. Help us build a site that sounds like you.</h1>
+      <p class="lede">You said you liked Pioneer's site because it's simple and not jam-packed. We want yours to feel the same, and to sound like Miller Aire. These questions get us there.</p>
+      <ul class="intro-list">
+        <li>${TICK("#F7893B")}<span>About 10 minutes. Mostly taps, a few short answers.</span></li>
+        <li>${TICK("#F7893B")}<span>Skip anything you're not sure about. There are no wrong answers.</span></li>
+        <li>${TICK("#2F8FE0")}<span>Your answers save as you go, so you can stop and come back.</span></li>
+      </ul>
+      ${resumed ? `<p class="note">Welcome back. Your earlier answers are still here.</p>` : ""}
+    </section>`;
+  }
+
+  function fmt(q) {
+    const a = answers[q.id];
+    let out = "";
+    if (q.type === "scale") {
+      out = q.rows.map(([k, l, r]) => a && a[k] ? `${l} ${"○".repeat(a[k]-1)}●${"○".repeat(5-a[k])} ${r}` : "").filter(Boolean).join("\n");
+    } else if (Array.isArray(a)) out = a.join(", ");
+    else out = a || "";
+    const other = answers[q.id + "__other"];
+    if (other) out = out ? `${out}\n${other}` : other;
+    return out;
+  }
+
+  function summaryText() {
+    return STEPS.map(s => `== ${s.title} ==\n` + s.qs.map(q => `${q.label}\n> ${fmt(q) || "(skipped)"}`).join("\n\n")).join("\n\n");
+  }
+
+  function doneHTML() {
+    const rows = STEPS.map(s => s.qs.map(q => { const v = fmt(q); return `<dt>${esc(q.label)}</dt><dd class="${v ? "" : "empty"}">${v ? esc(v) : "Skipped"}</dd>`; }).join("")).join("");
+    return `<section class="step on">
+      <h2>${submitted ? "Thanks, Sean. We've got it." : "That's everything. Look it over?"}</h2>
+      <p class="lede">${submitted ? "We'll use this to shape the design and come back to you with a first look. You can still change an answer and send again." : "Tap Back to change anything, then send it to us."}</p>
+      <div class="done-card">
+        <div class="row" style="margin-top:0">
+          <button type="button" class="btn-primary" id="send">${submitted ? "Send my changes" : "Send my answers"}</button>
+          <button type="button" class="btn-ghost" id="copy">Copy my answers</button>
+        </div>
+        <div class="status" id="sendStatus" role="status" aria-live="polite"></div>
+        <textarea id="copyBox" readonly hidden aria-label="Your answers as text"></textarea>
+      </div>
+      <div class="done-card"><dl class="summary">${rows}</dl></div>
+    </section>`;
+  }
+
+  function render() {
+    if (current < 0) main.innerHTML = introHTML();
+    else if (current >= STEPS.length) main.innerHTML = doneHTML();
+    else {
+      const s = STEPS[current];
+      main.innerHTML = `<section class="step on"><h2>${esc(s.title)}</h2><p class="lede">${esc(s.lede)}</p>${s.qs.map(qHTML).join("")}</section>`;
+      s.qs.forEach(q => { if (q.max) enforceMax(q); });
+    }
+    const pct = current < 0 ? 0 : Math.min(100, Math.round((current / STEPS.length) * 100));
+    document.getElementById("barFill").style.width = (current >= STEPS.length ? 100 : pct) + "%";
+    document.querySelector(".bar").setAttribute("aria-valuenow", String(current >= STEPS.length ? 100 : pct));
+    document.getElementById("stepCount").textContent = current < 0 ? "Start" : current >= STEPS.length ? "Done" : `Step ${current + 1} of ${STEPS.length}`;
+    backBtn.hidden = current < 0;
+    nextBtn.hidden = current >= STEPS.length;
+    nextBtn.textContent = current < 0 ? (Object.keys(answers).length > 2 ? "Pick up where I left off" : "Let's start") : current === STEPS.length - 1 ? "Review my answers" : "Next";
+    if (current >= STEPS.length) wireDone();
+  }
+
+  function enforceMax(q) {
+    const boxes = main.querySelectorAll(`input[name="${q.id}"]`);
+    const n = [...boxes].filter(b => b.checked).length;
+    boxes.forEach(b => { b.disabled = !b.checked && n >= q.max; });
+  }
+
+  main.addEventListener("change", e => {
+    const t = e.target;
+    if (t.dataset.scale) {
+      const o = Object.assign({}, answers[t.dataset.scale] || {}); o[t.dataset.row] = Number(t.value); answers[t.dataset.scale] = o;
+    } else if (t.type === "radio") {
+      answers[t.name] = t.value;
+    } else if (t.type === "checkbox") {
+      const q = ALL_QS.find(x => x.id === t.name);
+      answers[t.name] = [...main.querySelectorAll(`input[name="${t.name}"]:checked`)].map(b => b.value);
+      if (q && q.max) enforceMax(q);
+    } else return;
+    scheduleSave();
+  });
+  main.addEventListener("input", e => {
+    const t = e.target;
+    if (t.dataset.other) answers[t.dataset.other + "__other"] = t.value;
+    else if (t.dataset.text) answers[t.dataset.text] = t.value;
+    else return;
+    scheduleSave();
+  });
+
+  function go(n) {
+    current = Math.max(-1, Math.min(STEPS.length, n));
+    render();
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+    const h = main.querySelector("h1, h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  }
+  nextBtn.addEventListener("click", () => go(current + 1));
+  backBtn.addEventListener("click", () => go(current - 1));
+
+  function wireDone() {
+    const status = document.getElementById("sendStatus");
+    const send = document.getElementById("send");
+    const copyBtn = document.getElementById("copy");
+    const box = document.getElementById("copyBox");
+    send.addEventListener("click", async () => {
+      submitted = true; saveLocal();
+      send.disabled = true; status.className = "status"; status.textContent = "Sending…";
+      let ok = false;
+      if (RELAY_MODE) ok = await sendToRelay("Miller Aire website questions, answers from Sean\n\n" + summaryText());
+      else if (docRef && !remoteBroken) { clearTimeout(saveTimer); ok = await flush(); }
+      send.disabled = false;
+      if (ok) {
+        status.className = "status ok"; status.textContent = "Sent. Thank you!";
+        const h = main.querySelector("h2"); if (h) h.textContent = "Thanks, Sean. We've got it.";
+        send.textContent = "Send my changes";
+      } else {
+        status.className = "status warn";
+        status.textContent = "This page couldn't send from here. Tap “Copy my answers” and paste them into a text or email to us. Your answers are saved on this device.";
+      }
+    });
+    copyBtn.addEventListener("click", async () => {
+      const txt = "Miller Aire website questions, answers from Sean\n\n" + summaryText();
+      box.value = txt;
+      try { await navigator.clipboard.writeText(txt); status.className = "status ok"; status.textContent = "Copied. Paste it into a text or email to us."; box.hidden = true; }
+      catch (e) { box.hidden = false; box.focus(); box.select(); status.className = "status"; status.textContent = "Select the text below and copy it."; }
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
