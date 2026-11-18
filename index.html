@@ -311,7 +311,7 @@
   // ---------- GitHub Pages mode ----------
   // On github.io the page sends answers to the Cloudflare Worker relay (worker/worker.js),
   // which files them as an issue in a private GitHub repo. Inside a claude.ai artifact it uses the artifact db.
-  const RELAY_URL = "TODO_RELAY_URL"; // e.g. https://miller-aire-interview.<subdomain>.workers.dev
+  const RELAY_URL = "https://miller-aire-interview.rus-6bd.workers.dev"; // e.g. https://miller-aire-interview.<subdomain>.workers.dev
   const RELAY_MODE = /\.github\.io$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const RELAY_LS = "millerAireInterview.relay";
   let relay = {};
